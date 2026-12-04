@@ -18,6 +18,15 @@ I checked Google's official Gemini API pricing.
 | Gemini 3.8 Flash      | `gemini-3.8-flash`      | Yes       |
 | Gemini 4 Argon        | `gemini-4-argon`        | No        |
 
+
+
+Model String	Best For	Trade-off
+gemini-4-hydrogen	Default choice: Strongest reasoning, tool calling, and conversational quality on the free tier.	Tighter rate limits than smaller models.
+gemini-3.8-flash	Fast chat & multimodal: Handles text, images, audio, and PDFs quickly.	Slightly less complex reasoning than Gemini 4 Hydrogen.
+gemini-3.5-flash-lite	High-volume testing: Lightweight and ideal when running lots of automated test loops.	Best for simple Q&A and basic chat rather than deep logic.
+gemma-4	Heavy stress-testing: Offers much higher daily request limits on the free tier.	Fewer built-in API features (like native Google Search grounding) compared to Gemini models.
+
+
 Free usage is subject to Google's API quotas.&#x20;
 
 [image](https://www.google.com/s2/favicons?domain=https://ai.google.dev\&sz=32)
