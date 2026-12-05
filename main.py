@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 import os
 
 import requests
@@ -35,7 +36,7 @@ def get_location():
 
 
 # Initialize gemini-2.5-flash-lite
-llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0.7)
+llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
 
 # System prompt to instruct the agent
 system_prompt = """
@@ -49,24 +50,25 @@ YOUR WORKFLOW:
 4. Present the weather information including temperature, condition, wind speed, and any other relevant details.
 """
 
-agent = create_agent(
-    model=llm,
-    tools=[get_weather, get_location],
-    system_prompt=system_prompt,
-    checkpointer=InMemorySaver(),
-)
+with SqliteSaver.from_conn_string("agent_checkpoints.db") as checkpointer:
+    agent = create_agent(
+        model=llm,
+        tools=[get_weather, get_location],
+        system_prompt=system_prompt,
+        checkpointer=checkpointer,
+    )
 
-if __name__ == "__main__":
+    if __name__ == "__main__":
 
-    while True:
-        user_query = input("Enter your query: ")
-        # terminate the loop if the user types "bye", "exit", or "quit"
-        if user_query.lower() in ["bye", "exit", "quit"]:
-            break
+        while True:
+            user_query = input("Enter your query: ")
+            # terminate the loop if the user types "bye", "exit", or "quit"
+            if user_query.lower() in ["bye", "exit", "quit"]:
+                break
 
-        # Invoke the agent with the user query and a thread_id for context
-        response = agent.invoke(
-            {"messages": [{"role": "user", "content": user_query}]},
-            {"configurable": {"thread_id": "1"}},
-        )
-        print(response["messages"][-1].content[0]["text"])
+            # Invoke the agent with the user query and a thread_id for context
+            response = agent.invoke(
+                {"messages": [{"role": "user", "content": user_query}]},
+                {"configurable": {"thread_id": "1"}},
+            )
+            print(response["messages"][-1].content[0]["text"])
