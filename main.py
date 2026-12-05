@@ -1,6 +1,7 @@
-from langchain_google_genai import ChatGoogleGenerativeAI
 from dotenv import load_dotenv
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.agents import create_agent
+from langgraph.checkpoint.memory import InMemorySaver
 import os
 
 import requests
@@ -49,12 +50,23 @@ YOUR WORKFLOW:
 """
 
 agent = create_agent(
-    model=llm, tools=[get_weather, get_location], system_prompt=system_prompt
+    model=llm,
+    tools=[get_weather, get_location],
+    system_prompt=system_prompt,
+    checkpointer=InMemorySaver(),
 )
 
 if __name__ == "__main__":
-    user_query = input("Enter your query: ")
 
-    # response1 = llm.invoke("How is the weather in Rome?")
-    response1 = agent.invoke({"messages": [{"role": "user", "content": user_query}]})
-    print(response1["messages"][-1].content[0]["text"])
+    while True:
+        user_query = input("Enter your query: ")
+        # terminate the loop if the user types "bye", "exit", or "quit"
+        if user_query.lower() in ["bye", "exit", "quit"]:
+            break
+
+        # Invoke the agent with the user query and a thread_id for context
+        response = agent.invoke(
+            {"messages": [{"role": "user", "content": user_query}]},
+            {"configurable": {"thread_id": "1"}},
+        )
+        print(response["messages"][-1].content[0]["text"])
