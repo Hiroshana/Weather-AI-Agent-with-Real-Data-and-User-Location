@@ -1,6 +1,7 @@
 google-ai-generativelanguage
 langchain
 langgraph-checkpoint-sqlite
+langgraph-checkpoint-postgres
 langchain-google-genai
 python-dotenv
 requests
