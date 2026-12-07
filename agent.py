@@ -110,33 +110,21 @@ RESPONSE RULES:
 - Explain errors clearly.
 """
 
-with PostgresSaver.from_conn_string(DB_URI) as checkpointer:
-    # Setup the checkpointer to manage the agent's state and memory
-    checkpointer.setup()
+connection = PostgresSaver.from_conn_string(DB_URI)
+# Setup the checkpointer to manage the agent's state and memory
+checkpointer = connection.__enter__()
 
-    agent = create_agent(
-        model=llm,
-        tools=[get_weather, get_location],
-        system_prompt=system_prompt,
-        checkpointer=checkpointer,
-    )
+agent = create_agent(
+    model=llm,
+    tools=[get_weather, get_location],
+    system_prompt=system_prompt,
+    checkpointer=checkpointer,
+)
 
-    if __name__ == "__main__":
+if __name__ == "__main__":
 
-        while True:
-            user_query = input("Enter your query: ")
-            # terminate the loop if the user types "bye", "exit", or "quit"
-            if user_query.lower() in ["bye", "exit", "quit"]:
-                break
-
-            # Invoke the agent with the user query and a thread_id for context
-            response = agent.invoke(
-                {"messages": [{"role": "user", "content": user_query}]},
-                {"configurable": {"thread_id": "weather-test-03"}},
-            )
-
-            final_message = response["messages"][-1]
-
-            print("\nWeather Assistant:")
-            print(final_message.text)
-            print()
+    while True:
+        user_query = input("Enter your query: ")
+        # terminate the loop if the user types "bye", "exit", or "quit"
+        if user_query.lower() in ["bye", "exit", "quit"]:
+            break
